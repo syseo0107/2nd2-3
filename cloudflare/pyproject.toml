@@ -1,0 +1,9 @@
+# Workers에 함께 올리는 라이브러리. 저장소 루트의 requirements.txt 와 같은 버전을 적는다.
+[project]
+name = "makgan-lesson"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = ["anthropic>=2.25,<3"]
+
+[dependency-groups]
+dev = ["workers-py", "workers-runtime-sdk"]

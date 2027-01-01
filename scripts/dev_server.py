@@ -4,10 +4,10 @@
   python scripts/dev_server.py --fake   키 없이 미리 적어 둔 답으로 화면만 확인한다
 """
 
+import asyncio
 import json
 import os
 import sys
-import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -38,28 +38,39 @@ FAKE = {
 }
 
 
-class Dev(lesson.handler, SimpleHTTPRequestHandler):
+class Dev(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
-        SimpleHTTPRequestHandler.__init__(self, *args, directory=str(ROOT), **kwargs)
+        super().__init__(*args, directory=str(ROOT), **kwargs)
 
     def do_GET(self):
         path = self.path.split("?")[0]
         if path == "/api/lesson":
-            return lesson.handler.do_GET(self)
+            return self.answer(b"")
         if any(part.startswith(".") for part in path.split("/")):
             return self.send_error(404)  # .env 같은 숨김 파일은 보내지 않는다.
-        return SimpleHTTPRequestHandler.do_GET(self)
+        return super().do_GET()
 
     def do_POST(self):
-        if self.path == "/api/lesson":
-            return lesson.handler.do_POST(self)
-        return self.send_error(404)
+        if self.path != "/api/lesson":
+            return self.send_error(404)
+        length = int(self.headers.get("content-length") or 0)
+        return self.answer(self.rfile.read(min(length, lesson.MAX_BODY_BYTES + 1)))
+
+    def answer(self, body: bytes):
+        headers = {name.lower(): value for name, value in self.headers.items()}
+        status, data = asyncio.run(lesson.respond(self.command, headers, body, self.client_address[0]))
+        payload = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
 
 
 if __name__ == "__main__":
     if "--fake" in sys.argv:
-        def fake(_prompt):
-            time.sleep(1)
+        async def fake(_prompt):
+            await asyncio.sleep(1)
             return json.dumps(FAKE, ensure_ascii=False)
         lesson.call_ai = fake
     port = int(os.getenv("PORT", "8000"))

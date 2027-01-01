@@ -1,0 +1,17 @@
+// Cloudflare Workers 설정. 화면 파일과 Python 서버를 Worker 하나로 배포한다.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "2nd2-3",
+  "main": "src/worker.py",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["python_workers"],
+  // 배포 직전에 화면 파일과 서버 코드를 이 폴더로 모으고 라이브러리를 받는다.
+  "build": { "command": "sh build.sh" },
+  "assets": { "directory": "public", "run_worker_first": ["/api/*"] },
+  "routes": [{ "pattern": "2nd2-3.uxdbea.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  // API 키는 여기에 적지 않는다. 대시보드의 Variables and Secrets 에 Secret 으로 등록한다.
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}

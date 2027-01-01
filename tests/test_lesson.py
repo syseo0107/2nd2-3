@@ -1,9 +1,6 @@
+import asyncio
 import json
 import sys
-import threading
-import urllib.error
-import urllib.request
-from http.server import HTTPServer
 from pathlib import Path
 
 import httpx2 as httpx
@@ -22,23 +19,17 @@ ANSWER = {
 @pytest.fixture
 def post(monkeypatch):
     lesson._recent.clear()
-    monkeypatch.setattr(lesson, "call_ai", lambda prompt: json.dumps(ANSWER, ensure_ascii=False))
-    server = HTTPServer(("127.0.0.1", 0), lesson.handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
-    def send(body, headers=None):
+    async def fake(prompt):
+        return json.dumps(ANSWER, ensure_ascii=False)
+
+    monkeypatch.setattr(lesson, "call_ai", fake)
+
+    def send(body, headers=None, method="POST"):
         raw = body if isinstance(body, bytes) else json.dumps(body).encode()
-        req = urllib.request.Request(f"http://127.0.0.1:{server.server_port}/api/lesson", raw, headers or {})
-        try:
-            with opener.open(req) as res:
-                return res.status, json.load(res)
-        except urllib.error.HTTPError as err:
-            return err.code, json.load(err)
+        return asyncio.run(lesson.respond(method, {"host": "my.site", **(headers or {})}, raw, "1.1.1.1"))
 
-    yield send
-    server.shutdown()
-    server.server_close()
+    return send
 
 
 def test_success(post):
@@ -68,13 +59,18 @@ def test_broken_json_and_large_body(post):
 
 
 def test_other_site_is_blocked(post):
-    assert post(GOOD, {"Origin": "https://example.com"})[0] == 403
+    assert post(GOOD, {"origin": "https://example.com"})[0] == 403
+    assert post(GOOD, {"origin": "https://my.site"})[0] == 200
+
+
+def test_get_is_rejected(post):
+    assert post(b"", method="GET")[0] == 405
 
 
 def test_rate_limit(post):
     codes = [post(GOOD)[0] for _ in range(lesson.RATE_LIMIT + 1)]
     assert codes == [200] * lesson.RATE_LIMIT + [429]
-    lesson.check_rate("127.0.0.1", now=lesson._recent["127.0.0.1"][-1] + 61)
+    lesson.check_rate("1.1.1.1", now=lesson._recent["1.1.1.1"][-1] + 61)
 
 
 @pytest.mark.parametrize("values, total", [([5, 10, 10], 30), ([20, 20, 20], 30), ([1, 1, 58], 15), ([7, 7, 7], 15), ([1] * 8, 15)])
@@ -103,7 +99,7 @@ def test_refused():
 def test_missing_key(monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     with pytest.raises(lesson.RequestError) as err:
-        lesson.call_ai("x")
+        asyncio.run(lesson.call_ai("x"))
     assert err.value.code == "no_key"
 
 
@@ -118,11 +114,13 @@ def test_ai_failures(monkeypatch, upstream, status):
         raise lesson.anthropic.APIStatusError(
             "secret-detail", response=httpx.Response(upstream, request=request), body=None)
 
+    async def fail(self, **kwargs):
+        reply(httpx.Request("POST", "https://example.com"))
+
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
     monkeypatch.setattr(
-        "anthropic.resources.messages.Messages.create",
-        lambda self, **kw: reply(httpx.Request("POST", "https://example.com")))
+        "anthropic.resources.messages.AsyncMessages.create", fail)
     with pytest.raises(lesson.RequestError) as err:
-        lesson.call_ai("x")
+        asyncio.run(lesson.call_ai("x"))
     assert err.value.status == status
     assert "secret-detail" not in err.value.message

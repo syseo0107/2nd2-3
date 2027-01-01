@@ -1,0 +1,10 @@
+# build.sh 와 배포 도구가 만드는 파일
+public/
+src/lesson.py
+python_modules/
+.venv/
+.venv-workers/
+.wrangler/
+node_modules/
+uv.lock
+pylock.toml

@@ -1,14 +1,13 @@
 """POST /api/lesson : 주제, 대상, 시간, 방식을 받아 AI가 만든 수업안을 JSON으로 돌려준다.
 
-Vercel이 이 파일을 서버리스 함수로 실행한다. 파일 이름이 곧 주소(/api/lesson)이고,
-`handler` 라는 이름의 클래스를 찾아 요청마다 부른다.
+요청 하나를 처리하는 일은 respond() 가 맡는다. 배포 환경에서는 cloudflare/src/worker.py 가,
+내 컴퓨터에서는 scripts/dev_server.py 가 요청을 받아 respond() 를 부른다.
 """
 
 import json
 import logging
 import os
 import time
-from http.server import BaseHTTPRequestHandler
 from urllib.parse import urlsplit
 
 import anthropic
@@ -32,7 +31,7 @@ STYLES = {
 }
 
 # 같은 사람이 짧은 시간에 여러 번 부르는 것을 막는다.
-# 서버리스 함수는 여러 개가 따로 뜨므로 완전한 차단은 아니고, 실수로 반복 호출하는 것을 줄이는 용도다.
+# Worker는 여러 개가 따로 뜨므로 완전한 차단은 아니고, 실수로 반복 호출하는 것을 줄이는 용도다.
 RATE_LIMIT = 6
 RATE_WINDOW_SECONDS = 60
 _recent: dict[str, list[float]] = {}
@@ -92,20 +91,20 @@ def build_prompt(req: dict) -> str:
     return f"<request>\n{json.dumps(conditions, ensure_ascii=False)}\n</request>"
 
 
-def call_ai(prompt: str) -> str:
+async def call_ai(prompt: str) -> str:
     key = os.getenv("ANTHROPIC_API_KEY", "").strip()
     if not key:
         log.error("환경 변수 ANTHROPIC_API_KEY가 없음")
         raise RequestError(500, "no_key", "서버 설정이 끝나지 않아 지금은 수업안을 만들 수 없어요.")
     try:
-        with anthropic.Anthropic(
+        async with anthropic.AsyncAnthropic(
             api_key=key,
             base_url=os.getenv("AI_BASE_URL", "").strip() or DEFAULT_BASE_URL,
             timeout=AI_TIMEOUT_SECONDS,
             max_retries=0,  # 자동 재시도는 비용과 대기 시간을 늘린다. 다시 할지는 사용자가 정한다.
             default_headers={"x-api-key": key},
         ) as client:
-            message = client.messages.create(
+            message = await client.messages.create(
                 model=os.getenv("AI_MODEL", "").strip() or DEFAULT_MODEL,
                 max_tokens=MAX_TOKENS,
                 system=SYSTEM_PROMPT,
@@ -198,47 +197,33 @@ def check_rate(ip: str, now: float | None = None) -> None:
     _recent[ip] = times + [now]
 
 
-class handler(BaseHTTPRequestHandler):
-    def do_POST(self):
-        try:
-            self._check_origin()
-            req = validate(self._read_json())
-            check_rate(self.headers.get("x-real-ip") or self.client_address[0])
-            lesson = parse_lesson(call_ai(build_prompt(req)), req["minutes"])
-            self._send(200, {"lesson": lesson})
-        except RequestError as exc:
-            self._send(exc.status, {"error": {"code": exc.code, "message": exc.message}})
-        except Exception as exc:
-            log.error("예상하지 못한 오류: %s", type(exc).__name__)
-            self._send(500, {"error": {"code": "server", "message": "서버에 문제가 생겼어요. 잠시 후 다시 시도해 주세요."}})
+def check_origin(headers: dict[str, str]) -> None:
+    """다른 사이트의 화면에서 이 API를 가져다 쓰지 못하게 한다."""
+    origin = headers.get("origin")
+    if origin and urlsplit(origin).netloc != headers.get("host"):
+        raise RequestError(403, "origin", "이 서비스 화면에서만 사용할 수 있어요.")
 
-    def do_GET(self):
-        self._send(405, {"error": {"code": "method", "message": "이 주소는 POST 요청만 받아요."}})
 
-    def _check_origin(self):
-        """다른 사이트의 화면에서 이 API를 가져다 쓰지 못하게 한다."""
-        origin = self.headers.get("origin")
-        host = self.headers.get("x-forwarded-host") or self.headers.get("host")
-        if origin and urlsplit(origin).netloc != host:
-            raise RequestError(403, "origin", "이 서비스 화면에서만 사용할 수 있어요.")
+def read_json(body: bytes):
+    if len(body) > MAX_BODY_BYTES:
+        raise RequestError(413, "too_large", "입력이 너무 길어요. 내용을 줄여 주세요.")
+    try:
+        return json.loads(body)
+    except ValueError:
+        raise RequestError(400, "bad_request", "요청 형식이 올바르지 않아요.") from None
 
-    def _read_json(self):
-        try:
-            length = int(self.headers.get("content-length") or 0)
-        except ValueError:
-            length = 0
-        if length > MAX_BODY_BYTES:
-            raise RequestError(413, "too_large", "입력이 너무 길어요. 내용을 줄여 주세요.")
-        try:
-            return json.loads(self.rfile.read(max(length, 0)))
-        except ValueError:
-            raise RequestError(400, "bad_request", "요청 형식이 올바르지 않아요.") from None
 
-    def _send(self, status: int, body: dict):
-        payload = json.dumps(body, ensure_ascii=False).encode("utf-8")
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Cache-Control", "no-store")
-        self.send_header("Content-Length", str(len(payload)))
-        self.end_headers()
-        self.wfile.write(payload)
+async def respond(method: str, headers: dict[str, str], body: bytes, ip: str) -> tuple[int, dict]:
+    """요청을 받아 (상태 코드, 응답 JSON)을 돌려준다. headers의 이름은 소문자다."""
+    try:
+        if method != "POST":
+            raise RequestError(405, "method", "이 주소는 POST 요청만 받아요.")
+        check_origin(headers)
+        req = validate(read_json(body))
+        check_rate(ip)
+        return 200, {"lesson": parse_lesson(await call_ai(build_prompt(req)), req["minutes"])}
+    except RequestError as exc:
+        return exc.status, {"error": {"code": exc.code, "message": exc.message}}
+    except Exception as exc:
+        log.error("예상하지 못한 오류: %s", type(exc).__name__)
+        return 500, {"error": {"code": "server", "message": "서버에 문제가 생겼어요. 잠시 후 다시 시도해 주세요."}}
