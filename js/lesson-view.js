@@ -62,7 +62,14 @@ function lessonView(lesson, req, buttons) {
     }
     setTimeout(() => { copy.textContent = "글로 복사"; }, 2000);
   });
-  actions.append(copy, ...buttons);
+  const print = el("button", "인쇄", "plain");
+  print.type = "button";
+  print.addEventListener("click", () => {
+    // 보관함처럼 수업안이 여러 개인 화면에서도 누른 것만 인쇄한다.
+    document.querySelectorAll(".lesson").forEach((other) => other.classList.toggle("no-print", other !== box));
+    window.print();
+  });
+  actions.append(copy, print, ...buttons);
   box.append(actions);
   return box;
 }

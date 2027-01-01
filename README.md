@@ -20,7 +20,7 @@
 ## 폴더 구조
 
 ```
-index.html  make.html  saved.html  guide.html   화면
+index.html  make.html  saved.html  guide.html  404.html   화면
 css/  js/  images/                              화면에서 쓰는 파일
 api/lesson.py                                   서버 코드 (POST /api/lesson)
 requirements.txt                                서버에 필요한 패키지

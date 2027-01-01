@@ -5,7 +5,6 @@ function showTheme() {
   const dark = document.documentElement.dataset.theme === "dark";
   themeButton.textContent = dark ? "밝게" : "어둡게";
   themeButton.setAttribute("aria-label", dark ? "밝은 화면으로 바꾸기" : "어두운 화면으로 바꾸기");
-  themeButton.setAttribute("aria-pressed", String(dark));
 }
 
 themeButton.addEventListener("click", () => {

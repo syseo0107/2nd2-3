@@ -48,6 +48,13 @@ class Dev(SimpleHTTPRequestHandler):
             return self.answer(b"")
         if any(part.startswith(".") for part in path.split("/")):
             return self.send_error(404)  # .env 같은 숨김 파일은 보내지 않는다.
+        if not Path(self.translate_path(self.path)).exists():
+            page = (ROOT / "404.html").read_bytes()  # 배포 환경처럼 안내 화면을 보낸다.
+            self.send_response(404)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(page)))
+            self.end_headers()
+            return self.wfile.write(page)
         return super().do_GET()
 
     def do_POST(self):
