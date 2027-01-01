@@ -27,4 +27,17 @@ const store = {
   write(list) {
     try { localStorage.setItem(this.key, JSON.stringify(list)); return true; } catch { return false; }
   },
+  // 저장해 둔 수업안을 고친 내용으로 바꾼다.
+  update(item) {
+    return this.write(this.read().map((other) => (other.id === item.id ? { ...other, lesson: item.lesson, req: item.req } : other)));
+  },
 };
+
+// 탭을 닫을 때까지만 남는 저장소. 저장하지 못해도 쓰는 데는 문제없다.
+const memory = {
+  get(key) { try { return JSON.parse(sessionStorage.getItem(key)); } catch { return null; } },
+  set(key, value) { try { sessionStorage.setItem(key, JSON.stringify(value)); } catch { /* 이번 화면에서만 쓴다 */ } },
+};
+
+// 다른 화면에서 고른 조건을 수업 만들기 화면의 입력칸으로 넘긴다.
+function handOver(req, note) { memory.set("fill", { req, note }); }

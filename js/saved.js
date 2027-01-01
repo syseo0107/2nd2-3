@@ -14,10 +14,20 @@ function draw() {
   for (const item of items) {
     const box = el("details", "", "saved");
     const day = new Date(item.savedAt).toLocaleDateString("ko-KR");
-    const remove = el("button", "지우기", "plain");
-    remove.type = "button";
-    remove.addEventListener("click", () => erase(item));
-    box.append(el("summary", `${item.lesson.title} (${item.req.minutes}분, ${day})`), lessonView(item.lesson, item.req, [remove]));
+    const summary = el("summary");
+    const showName = () => { summary.textContent = `${item.lesson.title} (${item.req.minutes}분, ${day})`; };
+    showName();
+    const view = lessonView(item, () => [
+      textButton("이 조건으로 다시 만들기", () => {
+        handOver(item.req, "보관함에 있던 조건을 넣었어요. 바꿀 것을 고친 뒤 만들어 보세요.");
+        location.href = "make.html";
+      }),
+      textButton("지우기", () => erase(item)),
+    ], () => {
+      showName();
+      statusLine.textContent = store.update(item) ? "" : "고친 내용을 저장하지 못했어요. 글로 복사해 두세요.";
+    });
+    box.append(summary, view);
     list.append(box);
   }
 }
@@ -29,9 +39,7 @@ function erase(item) {
     return;
   }
   draw();
-  const undo = el("button", "되돌리기", "plain");
-  undo.type = "button";
-  undo.addEventListener("click", () => {
+  const undo = textButton("되돌리기", () => {
     store.write(before);
     statusLine.textContent = "되돌렸어요.";
     draw();

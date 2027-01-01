@@ -45,3 +45,10 @@ const SAMPLE = {
     "caution": "학습자들이 '중요한 것 같은 내용'을 모두 쓰려고 할 수 있다. 이때 다섯 가지 요소에 꼭 필요한 정보만 남기도록 단호히 안내한다. 특히 '누가 뭘 하기로 했는지'를 빼먹기 쉬우니 항상 마지막에 다시 확인하게 한다."
   }
 };
+
+// 소개 화면의 '이 상황으로 시작하기'가 입력칸에 넣는 조건.
+const STARTS = {
+  work: { topic: "바뀐 경비 정산 방법 알려 주기", audience: "정산을 처음 해 보는 팀원", minutes: 15, style: "explain" },
+  study: { topic: "이번 달에 읽은 책에서 마음에 걸린 문장 나누기", audience: "책을 끝까지 읽지 못한 사람도 있는 독서 모임", minutes: 45, style: "discuss" },
+  talk: { topic: "휴대폰으로 음식 사진 밝게 찍기", audience: "사진을 배운 적 없는 동네 가게 사장님", minutes: 30, style: "practice" },
+};

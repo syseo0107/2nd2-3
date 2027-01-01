@@ -94,7 +94,25 @@ textarea { resize: vertical; display: block; }
 .lesson { background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; padding: 1.5rem; margin-bottom: 1.25rem; }
 .lesson.fresh { animation: arrive .35s ease-out; }
 @keyframes arrive { from { opacity: 0; transform: translateY(8px); } }
-.lesson h3 { font-size: 1.6rem; }
+.lesson-head { display: flex; gap: 1rem; justify-content: space-between; align-items: flex-start; }
+.lesson-head h3 { font-size: 1.6rem; }
+.lesson-head .plain { flex: none; }
+#form-note:empty { display: none; }
+#form-note { background: var(--b1); border-radius: 6px; padding: .7rem .8rem; }
+#form-note .plain { display: block; margin-top: .5rem; border-color: var(--ink); }
+.who a { display: inline-block; padding: .55rem 0; }
+.edit-field { display: block; font-weight: 700; margin-bottom: 1rem; }
+.edit-field textarea, .edit-field input { font-weight: 400; margin-top: .3rem; }
+.edit-field textarea { field-sizing: content; }
+.edit-field input { width: 6rem; display: block; font: inherit; font-weight: 400; color: inherit; background: var(--sheet); border: 1px solid var(--soft); border-radius: 6px; padding: .6rem .8rem; }
+.edit-step { border: 0; border-top: 1px solid var(--line); margin: 0 0 1rem; padding: 1rem 0 0; min-width: 0; }
+.edit-step legend { float: left; width: 100%; font-size: 1.1rem; }
+.edit-step legend + * { clear: both; }
+.edit-row { display: grid; grid-template-columns: minmax(0, 1fr) 6rem; gap: .75rem; }
+.edit-rest { margin-top: 1.5rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+/* 고치는 화면은 길어서 시간 합계와 완료 버튼을 늘 보이게 한다. */
+.edit-bar { position: sticky; bottom: 0; margin: 1rem -1.1rem -1.1rem; padding: .75rem 1.1rem; background: var(--sheet); border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; }
+.total { font-weight: 700; margin: 0; width: 100%; }
 .lesson .meta { color: var(--soft); margin: .25rem 0 1rem; }
 .lesson .band { margin: 1.25rem 0; }
 .lesson .band li { padding: .4rem; text-align: center; }
