@@ -5,6 +5,8 @@
 - 배포 URL: https://2nd2-3.vercel.app
 - 추가 배포: https://2nd2-3.uxdbea.com (Cloudflare Workers)
 - 기획: [서비스기획서.md](서비스기획서.md)
+- 설계: [IA](docs/막간수업_IA.xlsx), [정책 설계](docs/막간수업_정책설계.xlsx), [화면설계서(Figma)](https://www.figma.com/design/nqWE5YROZi5FhjX07li1fb)
+- 예시 결과: [화면](https://2nd2-3.vercel.app/make.html#sample), [PDF](docs/예시결과.pdf)
 - 증빙: [스크린샷](docs/screenshots/), [AI 코딩 도구 사용 과정](docs/AI도구사용기록.md)
 - 동작 원리: [docs/동작설명.md](docs/동작설명.md)
 
@@ -29,6 +31,8 @@ cloudflare/                                     Cloudflare 배포 설정과 입�
 scripts/dev_server.py                           내 컴퓨터에서 실행할 때만 사용
 tests/                                          서버 테스트
 ```
+
+수업안 PDF는 브라우저에서 만듭니다(`js/pdf.js`). PDF에 쓰는 글꼴 Paperlogy와 Pretendard는 처음 저장할 때 jsDelivr에서 받습니다.
 
 ## 환경 변수
 
