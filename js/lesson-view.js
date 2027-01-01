@@ -62,6 +62,19 @@ function lessonView(lesson, req, buttons) {
     }
     setTimeout(() => { copy.textContent = "글로 복사"; }, 2000);
   });
+  const pdf = el("button", "PDF로 저장", "plain");
+  pdf.type = "button";
+  pdf.addEventListener("click", async () => {
+    pdf.disabled = true;
+    pdf.textContent = "PDF 만드는 중";
+    try {
+      await savePdf(lesson, req);
+      pdf.textContent = "저장했어요";
+    } catch {
+      pdf.textContent = "저장하지 못했어요";
+    }
+    setTimeout(() => { pdf.textContent = "PDF로 저장"; pdf.disabled = false; }, 2000);
+  });
   const print = el("button", "인쇄", "plain");
   print.type = "button";
   print.addEventListener("click", () => {
@@ -69,7 +82,7 @@ function lessonView(lesson, req, buttons) {
     document.querySelectorAll(".lesson").forEach((other) => other.classList.toggle("no-print", other !== box));
     window.print();
   });
-  actions.append(copy, print, ...buttons);
+  actions.append(pdf, copy, print, ...buttons);
   box.append(actions);
   return box;
 }
