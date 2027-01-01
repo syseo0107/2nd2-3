@@ -5,7 +5,7 @@ const statusLine = document.getElementById("status");
 const output = document.getElementById("output");
 const count = document.getElementById("count");
 
-const SLOW_MS = 10_000;     // 이 시간이 지나면 늦어진다고 알린다.
+const SLOW_MS = 20_000;     // 이 시간이 지나면 늦어진다고 알린다.
 const GIVE_UP_MS = 45_000;  // 이 시간이 지나면 기다리기를 멈춘다.
 
 function setStatus(text, kind = "") {
@@ -96,7 +96,7 @@ form.addEventListener("submit", async (event) => {
   submit.disabled = true;
   submit.textContent = "만드는 중";
   output.replaceChildren();
-  setStatus("AI가 수업안을 쓰고 있어요.", "busy");
+  setStatus("AI가 수업안을 쓰고 있어요. 보통 10초 남짓 걸려요.", "busy");
   try {
     const lesson = await requestLesson(req);
     const view = lessonView(lesson, req, [saveButton(lesson, req)]);
