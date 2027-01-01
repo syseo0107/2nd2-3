@@ -45,3 +45,8 @@ const memory = {
 
 // 다른 화면에서 고른 조건을 수업 만들기 화면의 입력칸으로 넘긴다.
 function handOver(req, note) { memory.set("fill", { req, note }); }
+
+// guide.html#privacy로 들어오면 개인정보에 관한 답을 펼쳐 둔다. 구글 로그인 창이 이 주소로 안내한다.
+if (location.hash === "#privacy") {
+  for (const item of document.querySelectorAll('[data-open="#privacy"]')) item.open = true;
+}
