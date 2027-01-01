@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>막간수업: 15분에서 60분짜리 수업안 만들기</title>
+  <meta name="description" content="가르칠 주제와 시간을 적으면 분 단위 수업안을 만들어 주는 AI 웹 서비스">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js"></script>
+  <script src="js/common.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="index.html"><img src="images/favicon.svg" alt="" width="28" height="28">막간수업</a>
+      <nav aria-label="주요 메뉴">
+        <a href="index.html" aria-current="page">소개</a>
+        <a href="make.html">수업 만들기</a>
+        <a href="saved.html">보관함</a>
+        <a href="guide.html">이용 안내</a>
+      </nav>
+      <button class="theme" id="theme" type="button" aria-pressed="false">어둡게</button>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <section class="hero">
+      <h1>다음 주에 30분만<br>가르쳐 달라는 말을 들었다면</h1>
+      <p class="lead">주제와 대상, 시간을 적으면 몇 분에 무엇을 하고 어떤 말을 할지 정리한 수업안을 만들어 드려요.</p>
+      <p><a class="button" href="make.html">수업안 만들기</a></p>
+    </section>
+
+    <section aria-labelledby="sample-title">
+      <h2 id="sample-title">30분은 이렇게 나뉘어요</h2>
+      <p class="note">직접 적어 둔 예시예요. 주제는 ‘회의록 한 장으로 줄이기’입니다.</p>
+      <ol class="band" aria-label="30분 수업 예시의 시간 구성">
+        <li style="--m:4"><b>4분</b><span>긴 회의록 훑기</span></li>
+        <li style="--m:8"><b>8분</b><span>결정과 할 일 찾기</span></li>
+        <li style="--m:13"><b>13분</b><span>내 회의록 줄이기</span></li>
+        <li style="--m:5"><b>5분</b><span>짝과 바꿔 읽기</span></li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="who-title">
+      <h2 id="who-title">이런 분께 맞아요</h2>
+      <dl class="who">
+        <div><dt>사내 교육을 맡은 직장인</dt><dd>업무는 잘 알지만 가르치는 순서를 짜 본 적이 없을 때</dd></div>
+        <div><dt>스터디를 이끄는 사람</dt><dd>이번 주 발표를 듣기만 하는 시간으로 끝내고 싶지 않을 때</dd></div>
+        <div><dt>짧은 특강을 준비하는 강사</dt><dd>익숙한 주제를 30분에 맞게 줄여야 할 때</dd></div>
+      </dl>
+    </section>
+  </main>
+  <footer class="wrap foot">
+    <p>막간수업은 AI가 만든 초안을 보여 줍니다. 수업 전에 내용이 맞는지 확인해 주세요.</p>
+  </footer>
+</body>
+</html>

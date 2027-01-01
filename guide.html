@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>이용 안내 | 막간수업</title>
+  <meta name="description" content="막간수업 쓰는 법과 자주 묻는 질문">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js"></script>
+  <script src="js/common.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="index.html"><img src="images/favicon.svg" alt="" width="28" height="28">막간수업</a>
+      <nav aria-label="주요 메뉴">
+        <a href="index.html">소개</a>
+        <a href="make.html">수업 만들기</a>
+        <a href="saved.html">보관함</a>
+        <a href="guide.html" aria-current="page">이용 안내</a>
+      </nav>
+      <button class="theme" id="theme" type="button" aria-pressed="false">어둡게</button>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <h1>이용 안내</h1>
+    <section aria-labelledby="how">
+      <h2 id="how">쓰는 순서</h2>
+      <ol class="steps">
+        <li><b>주제를 좁혀 적어요.</b> ‘엑셀’보다 ‘피벗 테이블로 월별 매출 정리하기’가 좋아요.</li>
+        <li><b>대상이 이미 아는 것을 적어요.</b> ‘신입 사원’보다 ‘엑셀 기본 기능만 써 본 신입 사원’이 좋아요.</li>
+        <li><b>나온 수업안을 소리 내어 읽어 봐요.</b> 말투와 시간을 내 수업에 맞게 고쳐 쓰세요.</li>
+      </ol>
+    </section>
+    <section aria-labelledby="faq">
+      <h2 id="faq">자주 묻는 질문</h2>
+      <details><summary>AI가 쓴 내용을 그대로 믿어도 되나요?</summary><p>아니요. 틀린 설명이 섞일 수 있어요. 특히 숫자, 법, 건강에 관한 내용은 믿을 만한 자료로 확인해 주세요.</p></details>
+      <details><summary>결과가 나오기까지 얼마나 걸리나요?</summary><p>AI가 글을 쓰는 동안 기다려야 해요. 10초가 넘으면 화면에 알려 드리고, 45초가 지나면 멈춘 뒤 다시 시도할 수 있게 해요.</p></details>
+      <details><summary>적은 내용은 어디에 저장되나요?</summary><p>이 서비스는 서버에 저장하지 않아요. 수업안을 만들려고 AI 제공 서버로 전송하고, ‘보관함에 저장’을 누른 수업안만 내 브라우저에 남아요.</p></details>
+      <details><summary>“짧은 시간에 여러 번 요청했어요”라고 나와요.</summary><p>AI를 부를 때마다 비용이 들어서 1분에 6번까지만 받아요. 1분 뒤에 다시 눌러 주세요.</p></details>
+    </section>
+    <p><a class="button" href="make.html">수업안 만들기</a></p>
+  </main>
+  <footer class="wrap foot">
+    <p>막간수업은 AI가 만든 초안을 보여 줍니다. 수업 전에 내용이 맞는지 확인해 주세요.</p>
+  </footer>
+</body>
+</html>
