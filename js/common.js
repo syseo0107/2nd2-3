@@ -15,6 +15,28 @@ themeButton.addEventListener("click", () => {
 });
 showTheme();
 
+// 떨어지면 읽기 어려운 낱말을 붙인다: 할 말, 한 장, 다섯 가지, 쓸 수 있다, 적지 마세요, (강사 준비).
+function glue(text) {
+  const join = (part) => part.replaceAll(" ", "\u00a0");
+  return text
+    .replace(/\([^()]{1,20}\)/g, join)
+    .replace(/야 할 |기로 했/g, (part) => part.replace(" ", "\u00a0"))
+    .replace(/(^|[ “‘(])((?!뭘)[가-힣]) (?=[가-힣])/g, "$1$2\u00a0")
+    .replace(/(두|세|네|다섯|여섯|일곱|여덟|아홉|열|몇) (?=가지|명|개|번|장|쪽|분)/g, join)
+    .replace(/ (?=(수|것|때|뒤|중|점)[은는이가을를도에만]?([^가-힣]|$))/g, "\u00a0")
+    .replace(/수 (?=[있없])|지 (?=않|마세요|말고)|AI 서버|다시 시도| ·/g, join);
+}
+
+// 글을 한 문장씩 묶는다. 자리가 모자라면 문장째 다음 줄로 내려간다.
+function sentences(text) {
+  return (text.match(/.+?(?:[.?!]+(?=\s|$)|$)/g) ?? []).flatMap((part, i) => {
+    const span = document.createElement("span");
+    span.className = "s";
+    span.textContent = glue(part.trim());
+    return i ? [" ", span] : [span];
+  });
+}
+
 const store = {
   key: "lessons",
   read() {

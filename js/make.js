@@ -14,7 +14,7 @@ const LIMITS = { topic: 300, audience: 60 };
 const EMPTY = { topic: "주제를 적으세요.", audience: "대상을 적으세요." };
 
 function setStatus(text, kind = "", actions = []) {
-  statusLine.textContent = text;
+  statusLine.replaceChildren(...sentences(text));
   statusLine.className = kind;
   statusActions.replaceChildren(...actions);
 }
@@ -46,7 +46,7 @@ function showCount() {
 
 function showFieldError(name, text) {
   const line = document.getElementById(`${name}-error`);
-  line.textContent = text;
+  line.replaceChildren(...sentences(text));
   line.hidden = !text;
   form.elements[name].setAttribute("aria-invalid", String(Boolean(text)));
 }
@@ -73,7 +73,7 @@ async function requestLesson(req) {
   let stoppedBy = "";
   const stop = (who) => { stoppedBy = who; controller.abort(); };
   running = { cancel: () => stop("user") };
-  const slow = setTimeout(() => { statusLine.textContent = "평소보다 오래 걸립니다."; }, SLOW_MS);
+  const slow = setTimeout(() => { statusLine.replaceChildren(...sentences("평소보다 오래 걸립니다.")); }, SLOW_MS);
   const giveUp = setTimeout(() => stop("timeout"), GIVE_UP_MS);
   try {
     const response = await fetch("/api/lesson", {

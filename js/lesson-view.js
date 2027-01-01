@@ -8,6 +8,12 @@ function el(tag, text, className) {
   return node;
 }
 
+function sentenceLine(text, className) {
+  const line = el("p", "", className);
+  line.append(...sentences(text));
+  return line;
+}
+
 function lessonText(lesson, req) {
   const lines = [lesson.title, `${req.audience} / ${req.minutes}분 / ${STYLE_NAMES[req.style]}`, "", `목표: ${lesson.goal}`];
   if (lesson.materials.length) lines.push(`준비물: ${lesson.materials.join(", ")}`);
@@ -51,7 +57,7 @@ function lessonView(item, buttons, onChange) {
 function readParts(item, box, buttons, edit) {
   const { lesson, req } = item;
   const head = el("div", "", "lesson-head");
-  head.append(el("h3", lesson.title));
+  head.append(el("h3", glue(lesson.title)));
   if (edit) {
     const button = textButton("고치기", edit);
     button.classList.add("edit");
@@ -70,8 +76,8 @@ function readParts(item, box, buttons, edit) {
 
     const row = el("li");
     const text = el("div");
-    text.append(el("h3", b.name), el("p", b.activity));
-    if (b.say) text.append(el("p", `“${b.say}”`, "say"));
+    text.append(el("h3", glue(b.name)), sentenceLine(b.activity));
+    if (b.say) text.append(sentenceLine(`“${b.say}”`, "say"));
     row.append(el("span", `${at}~${at + b.minutes}분`, "mins"), text);
     plan.append(row);
     at += b.minutes;
@@ -79,7 +85,7 @@ function readParts(item, box, buttons, edit) {
 
   const extra = [];
   for (const [name, value] of [["준비물", lesson.materials.join(", ")], ["확인 질문", lesson.question], ["주의할 점", lesson.caution]]) {
-    if (value) extra.push(el("h4", name), el("p", value));
+    if (value) extra.push(el("h4", name), sentenceLine(value));
   }
 
   const actions = el("div", "", "actions");
@@ -110,7 +116,7 @@ function readParts(item, box, buttons, edit) {
   });
   actions.append(pdf, copy, print, ...buttons());
 
-  return [head, el("p", `${req.audience} · ${req.minutes}분 · ${STYLE_NAMES[req.style]}`, "meta"), el("p", lesson.goal), band, plan, ...extra, actions];
+  return [head, el("p", glue(`${req.audience} · ${req.minutes}분 · ${STYLE_NAMES[req.style]}`), "meta"), sentenceLine(lesson.goal), band, plan, ...extra, actions];
 }
 
 /* 고치는 화면 */

@@ -15,7 +15,7 @@ function draw() {
     const box = el("details", "", "saved");
     const day = new Date(item.savedAt).toLocaleDateString("ko-KR");
     const summary = el("summary");
-    const showName = () => { summary.textContent = `${item.lesson.title} (${item.req.minutes}분, ${day})`; };
+    const showName = () => { summary.textContent = glue(`${item.lesson.title} (${item.req.minutes}분, ${day})`); };
     showName();
     const view = lessonView(item, () => [
       textButton("다시 만들기", () => {
@@ -25,7 +25,7 @@ function draw() {
       textButton("지우기", () => erase(item)),
     ], () => {
       showName();
-      statusLine.textContent = store.update(item) ? "" : "고친 내용을 저장하지 못했습니다. 복사해 두세요.";
+      statusLine.replaceChildren(...(store.update(item) ? [] : sentences("고친 내용을 저장하지 못했습니다. 복사해 두세요.")));
     });
     box.append(summary, view);
     list.append(box);
@@ -44,7 +44,7 @@ function erase(item) {
     statusLine.textContent = "되돌렸습니다.";
     draw();
   });
-  statusLine.replaceChildren(`‘${item.lesson.title}’ 수업안을 지웠습니다. `, undo);
+  statusLine.replaceChildren(...sentences(`‘${item.lesson.title}’ 수업안을 지웠습니다.`), " ", undo);
   undo.focus();
 }
 

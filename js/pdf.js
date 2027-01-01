@@ -28,12 +28,13 @@ function loadPdfFonts() {
 
 /* 쪽 그리기 */
 
-// 낱말 단위로 줄을 바꾸고, 한 줄보다 긴 낱말만 글자 단위로 자른다.
+// 낱말 단위로 줄을 바꾸고, 한 줄보다 긴 낱말만 글자 단위로 자른다. 마지막 줄에 낱말이 하나만 남으면 앞줄의 낱말을 하나 내린다.
 function wrapLines(ctx, text, width) {
   const lines = [];
-  for (const paragraph of text.split("\n")) {
+  for (const paragraph of glue(text).split("\n")) {
+    const first = lines.length;
     let line = "";
-    for (const word of paragraph.split(/\s+/)) {
+    for (const word of paragraph.split(/ +/)) {
       const joined = line ? `${line} ${word}` : word;
       if (ctx.measureText(joined).width <= width) { line = joined; continue; }
       if (line) lines.push(line);
@@ -41,6 +42,14 @@ function wrapLines(ctx, text, width) {
       for (const char of word) {
         if (ctx.measureText(line + char).width > width) { lines.push(line); line = ""; }
         line += char;
+      }
+    }
+    const above = lines.length > first ? lines.at(-1).split(" ") : [];
+    if (above.length > 2 && line && !line.includes(" ")) {
+      const moved = `${above.at(-1)} ${line}`;
+      if (ctx.measureText(moved).width <= width) {
+        lines[lines.length - 1] = above.slice(0, -1).join(" ");
+        line = moved;
       }
     }
     lines.push(line);
