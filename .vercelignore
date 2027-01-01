@@ -1,0 +1,7 @@
+cloudflare
+docs
+scripts
+tests
+*.md
+.env
+.env.*

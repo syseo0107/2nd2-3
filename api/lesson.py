@@ -1,7 +1,9 @@
 """POST /api/lesson : 주제, 대상, 시간, 방식을 받아 AI가 만든 수업안을 JSON으로 돌려준다.
 
-요청 하나를 처리하는 일은 respond() 가 맡는다. 배포 환경에서는 cloudflare/src/worker.py 가,
-내 컴퓨터에서는 scripts/dev_server.py 가 요청을 받아 respond() 를 부른다.
+요청 하나를 처리하는 일은 respond() 가 맡는다. 요청을 받아 respond() 에 넘기는 입구는 실행하는 곳마다 다르다.
+- Vercel: 이 파일 맨 아래의 app
+- Cloudflare: cloudflare/src/worker.py
+- 내 컴퓨터: scripts/dev_server.py
 """
 
 import json
@@ -227,3 +229,19 @@ async def respond(method: str, headers: dict[str, str], body: bytes, ip: str) ->
     except Exception as exc:
         log.error("예상하지 못한 오류: %s", type(exc).__name__)
         return 500, {"error": {"code": "server", "message": "서버에 문제가 생겼어요. 잠시 후 다시 시도해 주세요."}}
+
+
+async def app(scope, receive, send):
+    """Vercel 입구. Vercel은 api/ 안의 파일에서 `app` 을 찾아 파일 이름과 같은 주소(/api/lesson)로 연결한다."""
+    if scope["type"] != "http":
+        return
+    headers = {name.decode("latin-1").lower(): value.decode("latin-1") for name, value in scope["headers"]}
+    body, more = b"", True
+    while more and len(body) <= MAX_BODY_BYTES:
+        message = await receive()
+        body += message.get("body", b"")
+        more = message.get("more_body", False)
+    status, data = await respond(scope["method"], headers, body, headers.get("x-real-ip") or "unknown")
+    await send({"type": "http.response.start", "status": status, "headers": [
+        (b"content-type", b"application/json; charset=utf-8"), (b"cache-control", b"no-store")]})
+    await send({"type": "http.response.body", "body": json.dumps(data, ensure_ascii=False).encode("utf-8")})

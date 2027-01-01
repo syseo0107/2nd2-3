@@ -124,3 +124,21 @@ def test_ai_failures(monkeypatch, upstream, status):
         asyncio.run(lesson.call_ai("x"))
     assert err.value.status == status
     assert "secret-detail" not in err.value.message
+
+
+def test_vercel_entry(post):
+    """나뉘어 온 본문을 이어 읽고, 상태 코드와 JSON을 돌려주는지 본다."""
+    raw = json.dumps(GOOD).encode()
+    parts = [{"type": "http.request", "body": raw[:10], "more_body": True}, {"type": "http.request", "body": raw[10:]}]
+    sent = []
+
+    async def receive():
+        return parts.pop(0)
+
+    async def send(message):
+        sent.append(message)
+
+    scope = {"type": "http", "method": "POST", "headers": [(b"Host", b"my.site"), (b"origin", b"https://my.site")]}
+    asyncio.run(lesson.app(scope, receive, send))
+    assert sent[0]["status"] == 200
+    assert json.loads(sent[1]["body"])["lesson"]["title"] == "제목"
