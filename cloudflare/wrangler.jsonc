@@ -16,6 +16,6 @@
   // API 키는 여기에 적지 않는다. 대시보드의 Variables and Secrets 에 Secret 으로 등록한다.
   "keep_vars": true,
   // 구글 로그인용 클라이언트 ID. 화면에도 나가는 값이라 비밀이 아니다. 비어 있으면 로그인 버튼이 나오지 않는다.
-  "vars": { "GOOGLE_CLIENT_ID": "" },
+  "vars": { "GOOGLE_CLIENT_ID": "358411001450-ib9drfg6c9h5appqhp4ncggf7lkktk1u.apps.googleusercontent.com" },
   "observability": { "enabled": true }
 }
