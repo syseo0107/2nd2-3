@@ -1,6 +1,6 @@
 // 수업안을 교안 모양의 A4 PDF 파일로 내려받는다: 표지, 과정 개요, 진행 흐름, 준비물, Step별 진행, 운영과 문제 해결.
 // PDF 라이브러리를 쓰지 않는다. 한글 글꼴을 PDF에 넣으면 파일이 수 MB로 커지므로, 쪽을 그림으로 그린 뒤 PDF에 담는다.
-// 그래서 PDF 안의 글자는 선택할 수 없다. 글자가 필요하면 '글로 복사'나 '인쇄'를 쓴다.
+// 그래서 PDF 안의 글자는 선택할 수 없다. 글자가 필요하면 '복사'나 '인쇄'를 쓴다.
 const A4 = { width: 794, height: 1123, scale: 2, side: 64, top: 68, bottom: 1040 }; // 1인치에 96점 기준, 그림은 두 배로 선명하게
 const INK = { navy: "#0b1f4b", ink: "#15191f", sub: "#4d5562", line: "#c3cad6", soft: "#f2f4f8", accent: "#e0115f", accentBg: "#fde7ef", warn: "#8a4b00", warnBg: "#fff3df", pink: "#ff7aa8", pale: "#dbe3f5" };
 const DISPLAY = 'Paperlogy, Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
@@ -160,7 +160,7 @@ function drawLesson(lesson, req) {
     draw(measure(`Step ${i + 1}`, cellWidth, { size: 16, weight: 700, font: DISPLAY, color: "#fff" }), x + 12, y + 10);
     draw(names[i], x + 12, y + 38);
   });
-  const facts = [["버전", "1.0"], ["수업 자료", lesson.materials.join(", ")], ["확인", "AI가 만든 초안이에요. 수업 전에 내용이 맞는지 확인해 주세요."]]
+  const facts = [["버전", "1.0"], ["수업 자료", lesson.materials.join(", ")], ["확인", "AI가 만든 초안입니다. 수업 전에 내용을 확인하세요."]]
     .filter(([, value]) => value)
     .map(([name, value]) => [measure(name, 105, { weight: 600, color: "#fff" }), measure(value, coverWidth - 117, { color: INK.pale })]);
   y = A4.height - 91 - facts.reduce((sum, [, value]) => sum + value.height + 8, 0);

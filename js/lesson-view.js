@@ -88,20 +88,20 @@ function readParts(item, box, buttons, edit) {
     pdf.textContent = "PDF 만드는 중";
     try {
       await savePdf(item.lesson, item.req);
-      pdf.textContent = "내려받았어요";
+      pdf.textContent = "내려받았습니다";
     } catch {
-      pdf.textContent = "저장하지 못했어요";
+      pdf.textContent = "저장하지 못했습니다";
     }
     setTimeout(() => { pdf.textContent = "PDF로 저장"; pdf.disabled = false; }, 2000);
   });
-  const copy = textButton("글로 복사", async () => {
+  const copy = textButton("복사", async () => {
     try {
       await navigator.clipboard.writeText(lessonText(item.lesson, item.req));
-      copy.textContent = "복사했어요";
+      copy.textContent = "복사했습니다";
     } catch {
-      copy.textContent = "복사하지 못했어요";
+      copy.textContent = "복사하지 못했습니다";
     }
-    setTimeout(() => { copy.textContent = "글로 복사"; }, 2000);
+    setTimeout(() => { copy.textContent = "복사"; }, 2000);
   });
   const print = textButton("인쇄", () => {
     // 보관함처럼 수업안이 여러 개인 화면에서도 누른 것만 인쇄한다.
@@ -149,8 +149,8 @@ function editForm(item, onChange, close) {
     step.append(row);
     step.fields.minutes = minutes;
     step.fields.activity = editField(step, "하는 일", b.activity, 3);
-    step.fields.say = editField(step, "강사가 할 말", b.say, 2);
-    step.append(textButton("이 단계 지우기", () => {
+    step.fields.say = editField(step, "할 말", b.say, 2);
+    step.append(textButton("단계 지우기", () => {
       const next = step.nextElementSibling ?? step.previousElementSibling;
       step.remove();
       apply();
@@ -189,7 +189,7 @@ function editForm(item, onChange, close) {
       say: text(f.say),
     }));
     const sum = blocks.reduce((n, b) => n + b.minutes, 0);
-    total.textContent = sum === chosen ? `모두 ${sum}분이에요.` : `모두 ${sum}분이에요. 처음 시간은 ${chosen}분이었어요.`;
+    total.textContent = sum === chosen ? `합계 ${sum}분` : `합계 ${sum}분 (처음 ${chosen}분)`;
     item.lesson = {
       title: text(title) || lesson.title,
       goal: text(goal),
@@ -205,10 +205,10 @@ function editForm(item, onChange, close) {
   apply();
 
   const actions = el("div", "", "actions edit-bar");
-  const done = el("button", "다 고쳤어요", "button");
+  const done = el("button", "완료", "button");
   done.type = "button";
   done.addEventListener("click", () => close(true));
-  actions.append(total, done, textButton("고치기 전으로 되돌리기", () => close(false)));
+  actions.append(total, done, textButton("취소", () => close(false)));
   box.append(actions);
   return box;
 }

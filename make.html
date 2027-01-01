@@ -37,13 +37,13 @@
       <form id="form" novalidate>
         <p id="form-note" role="status"></p>
         <div class="field">
-          <label for="topic">무엇을 가르치나요?</label>
+          <label for="topic">주제</label>
           <textarea id="topic" name="topic" rows="4" aria-describedby="topic-help topic-error" placeholder="예: 엑셀 피벗 테이블로 월별 매출 정리하기"></textarea>
-          <p class="help" id="topic-help"><span>좁게 적을수록 수업안이 구체적이에요.</span><span id="count">0 / 300</span></p>
+          <p class="help" id="topic-help"><span>예시처럼 좁게 적으세요.</span><span id="count">0 / 300</span></p>
           <p class="error" id="topic-error" hidden></p>
         </div>
         <div class="field">
-          <label for="audience">누구에게 가르치나요?</label>
+          <label for="audience">대상</label>
           <input id="audience" name="audience" autocomplete="off" aria-describedby="audience-error" placeholder="예: 엑셀 기본 기능만 써 본 신입 사원">
           <p class="error" id="audience-error" hidden></p>
         </div>
@@ -64,19 +64,19 @@
             <label><input type="radio" name="style" value="discuss"><span>토론</span></label>
           </div>
         </fieldset>
-        <p class="note">적은 내용은 AI 서버로 전송돼요. 개인정보나 회사 기밀은 적지 마세요.</p>
+        <p class="note">적은 내용은 AI 서버로 보냅니다. 개인정보와 기밀은 적지 마세요.</p>
         <button class="button" id="submit" type="submit">수업안 만들기</button>
       </form>
       <section class="result" aria-labelledby="result-title">
         <h2 id="result-title" tabindex="-1">수업안</h2>
-        <p id="status" role="status">칸을 채우고 버튼을 누르면 여기에 수업안이 나와요. 어떤 결과가 나오는지 먼저 볼 수도 있어요.</p>
+        <p id="status" role="status">수업안이 여기에 나옵니다.</p>
         <div id="status-actions" class="actions"></div>
         <div id="output"></div>
       </section>
     </div>
   </main>
   <footer class="wrap foot">
-    <p>막간수업은 AI가 만든 초안을 보여 줍니다. 수업 전에 내용이 맞는지 확인해 주세요.</p>
+    <p>AI가 만든 초안입니다. 수업 전에 내용을 확인하세요.</p>
   </footer>
 </body>
 </html>

@@ -100,7 +100,7 @@ textarea { resize: vertical; display: block; }
 #form-note:empty { display: none; }
 #form-note { background: var(--b1); border-radius: 6px; padding: .7rem .8rem; }
 #form-note .plain { display: block; margin-top: .5rem; border-color: var(--ink); }
-.who a { display: inline-block; padding: .55rem 0; }
+.who a { display: block; width: fit-content; padding: .55rem 0; }
 .edit-field { display: block; font-weight: 700; margin-bottom: 1rem; }
 .edit-field textarea, .edit-field input { font-weight: 400; margin-top: .3rem; }
 .edit-field textarea { field-sizing: content; }

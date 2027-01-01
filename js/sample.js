@@ -46,7 +46,7 @@ const SAMPLE = {
   }
 };
 
-// 소개 화면의 '이 상황으로 시작하기'가 입력칸에 넣는 조건.
+// 소개 화면의 '이 조건으로 시작'가 입력칸에 넣는 조건.
 const STARTS = {
   work: { topic: "공유 스프레드시트 하나를 팀원 여럿이 함께 채우는 방법", audience: "혼자 쓰는 엑셀 파일만 써 본 팀원", minutes: 15, style: "explain" },
   study: { topic: "이번 달에 읽은 책에서 마음에 걸린 문장 나누기", audience: "책을 끝까지 읽지 못한 사람도 있는 독서 모임", minutes: 45, style: "discuss" },

@@ -63,23 +63,23 @@ class RequestError(Exception):
 def validate(data) -> dict:
     """화면에서도 검사하지만, 화면을 거치지 않은 요청도 올 수 있어 서버에서 다시 검사한다."""
     if not isinstance(data, dict):
-        raise RequestError(400, "bad_request", "요청 형식이 올바르지 않아요.")
+        raise RequestError(400, "bad_request", "요청 형식이 잘못됐습니다.")
     topic, audience = data.get("topic"), data.get("audience")
     topic = topic.strip() if isinstance(topic, str) else ""
     audience = audience.strip() if isinstance(audience, str) else ""
     if not topic:
-        raise RequestError(400, "empty_topic", "무엇을 가르칠지 주제를 적어 주세요.")
+        raise RequestError(400, "empty_topic", "주제를 적으세요.")
     if not audience:
-        raise RequestError(400, "empty_audience", "누구에게 가르칠지 적어 주세요.")
+        raise RequestError(400, "empty_audience", "대상을 적으세요.")
     if len(topic) > MAX_TOPIC:
-        raise RequestError(400, "long_topic", f"주제는 {MAX_TOPIC}자까지 적을 수 있어요.")
+        raise RequestError(400, "long_topic", f"주제는 {MAX_TOPIC}자까지 적을 수 있습니다.")
     if len(audience) > MAX_AUDIENCE:
-        raise RequestError(400, "long_audience", f"대상은 {MAX_AUDIENCE}자까지 적을 수 있어요.")
+        raise RequestError(400, "long_audience", f"대상은 {MAX_AUDIENCE}자까지 적을 수 있습니다.")
     minutes, style = data.get("minutes"), data.get("style")
     if type(minutes) is not int or minutes not in MINUTES:
-        raise RequestError(400, "bad_minutes", "수업 시간을 골라 주세요.")
+        raise RequestError(400, "bad_minutes", "시간을 고르세요.")
     if not isinstance(style, str) or style not in STYLES:
-        raise RequestError(400, "bad_style", "진행 방식을 골라 주세요.")
+        raise RequestError(400, "bad_style", "방식을 고르세요.")
     return {"topic": topic, "audience": audience, "minutes": minutes, "style": style}
 
 
@@ -97,7 +97,7 @@ async def call_ai(prompt: str) -> str:
     key = os.getenv("ANTHROPIC_API_KEY", "").strip()
     if not key:
         log.error("환경 변수 ANTHROPIC_API_KEY가 없음")
-        raise RequestError(500, "no_key", "서버 설정이 끝나지 않아 지금은 수업안을 만들 수 없어요.")
+        raise RequestError(500, "no_key", "서버 설정이 끝나지 않아 수업안을 만들 수 없습니다.")
     try:
         async with anthropic.AsyncAnthropic(
             api_key=key,
@@ -114,16 +114,16 @@ async def call_ai(prompt: str) -> str:
             )
     except anthropic.APITimeoutError:
         log.warning("AI 응답 시간 초과")
-        raise RequestError(504, "timeout", "AI 응답이 늦어 멈췄어요. 잠시 후 다시 시도해 주세요.") from None
+        raise RequestError(504, "timeout", "AI 응답이 늦어 멈췄습니다. 잠시 후 다시 시도하세요.") from None
     except anthropic.APIConnectionError:
         log.warning("AI 서버 연결 실패")
-        raise RequestError(502, "ai_error", "AI 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.") from None
+        raise RequestError(502, "ai_error", "AI 서버에 연결하지 못했습니다. 잠시 후 다시 시도하세요.") from None
     except anthropic.APIStatusError as exc:
         # 원인은 로그에만 남긴다. 키나 내부 오류 내용이 화면에 나가지 않게 한다.
         log.warning("AI 서버 오류 HTTP %s", exc.status_code)
         if exc.status_code == 429:
-            raise RequestError(503, "ai_busy", "AI 사용량이 한도에 닿았어요. 잠시 후 다시 시도해 주세요.") from None
-        raise RequestError(502, "ai_error", "AI 서버에 문제가 생겼어요. 잠시 후 다시 시도해 주세요.") from None
+            raise RequestError(503, "ai_busy", "AI 사용량이 한도에 닿았습니다. 잠시 후 다시 시도하세요.") from None
+        raise RequestError(502, "ai_error", "AI 서버 오류입니다. 잠시 후 다시 시도하세요.") from None
     if message.stop_reason == "refusal":
         return '{"refused": true}'
     return "".join(block.text for block in message.content if block.type == "text")
@@ -149,7 +149,7 @@ def fit_minutes(values: list[int], total: int) -> list[int]:
 
 def parse_lesson(text: str, total: int) -> dict:
     """AI 답변에서 JSON을 꺼내 화면에 필요한 값이 다 있는지 확인한다."""
-    bad = RequestError(502, "bad_answer", "AI가 수업안을 제대로 만들지 못했어요. 주제를 조금 더 구체적으로 적어 다시 시도해 주세요.")
+    bad = RequestError(502, "bad_answer", "수업안을 만들지 못했습니다. 주제를 좁혀 다시 시도하세요.")
     start = text.find("{")
     try:
         data, _ = json.JSONDecoder().raw_decode(text, start) if start >= 0 else (None, 0)
@@ -159,7 +159,7 @@ def parse_lesson(text: str, total: int) -> dict:
         log.warning("AI 답변을 JSON으로 읽지 못함 (길이 %d)", len(text))
         raise bad
     if data.get("refused") is True:
-        raise RequestError(422, "refused", "이 내용으로는 수업안을 만들 수 없어요. 가르치고 싶은 주제를 적어 주세요.")
+        raise RequestError(422, "refused", "이 내용으로는 수업안을 만들 수 없습니다. 가르칠 주제를 적으세요.")
 
     def line(value) -> str:
         return value.strip() if isinstance(value, str) else ""
@@ -195,7 +195,7 @@ def check_rate(ip: str, now: float | None = None) -> None:
         del _recent[key]
     times = [t for t in _recent.get(ip, []) if now - t < RATE_WINDOW_SECONDS]
     if len(times) >= RATE_LIMIT:
-        raise RequestError(429, "too_many", "짧은 시간에 여러 번 요청했어요. 1분 뒤 다시 시도해 주세요.")
+        raise RequestError(429, "too_many", "1분에 6번까지 만들 수 있습니다. 1분 뒤 다시 시도하세요.")
     _recent[ip] = times + [now]
 
 
@@ -203,23 +203,23 @@ def check_origin(headers: dict[str, str]) -> None:
     """다른 사이트의 화면에서 이 API를 가져다 쓰지 못하게 한다."""
     origin = headers.get("origin")
     if origin and urlsplit(origin).netloc != headers.get("host"):
-        raise RequestError(403, "origin", "이 서비스 화면에서만 사용할 수 있어요.")
+        raise RequestError(403, "origin", "이 서비스 화면에서만 쓸 수 있습니다.")
 
 
 def read_json(body: bytes):
     if len(body) > MAX_BODY_BYTES:
-        raise RequestError(413, "too_large", "입력이 너무 길어요. 내용을 줄여 주세요.")
+        raise RequestError(413, "too_large", "입력이 너무 깁니다. 내용을 줄이세요.")
     try:
         return json.loads(body)
     except ValueError:
-        raise RequestError(400, "bad_request", "요청 형식이 올바르지 않아요.") from None
+        raise RequestError(400, "bad_request", "요청 형식이 잘못됐습니다.") from None
 
 
 async def respond(method: str, headers: dict[str, str], body: bytes, ip: str) -> tuple[int, dict]:
     """요청을 받아 (상태 코드, 응답 JSON)을 돌려준다. headers의 이름은 소문자다."""
     try:
         if method != "POST":
-            raise RequestError(405, "method", "이 주소는 POST 요청만 받아요.")
+            raise RequestError(405, "method", "POST 요청만 받습니다.")
         check_origin(headers)
         req = validate(read_json(body))
         check_rate(ip)
@@ -228,7 +228,7 @@ async def respond(method: str, headers: dict[str, str], body: bytes, ip: str) ->
         return exc.status, {"error": {"code": exc.code, "message": exc.message}}
     except Exception as exc:
         log.error("예상하지 못한 오류: %s", type(exc).__name__)
-        return 500, {"error": {"code": "server", "message": "서버에 문제가 생겼어요. 잠시 후 다시 시도해 주세요."}}
+        return 500, {"error": {"code": "server", "message": "서버 오류입니다. 잠시 후 다시 시도하세요."}}
 
 
 async def app(scope, receive, send):

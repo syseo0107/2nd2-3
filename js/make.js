@@ -11,7 +11,7 @@ const formNote = document.getElementById("form-note");
 const SLOW_MS = 20_000;     // 이 시간이 지나면 늦어진다고 알린다.
 const GIVE_UP_MS = 45_000;  // 이 시간이 지나면 기다리기를 멈춘다.
 const LIMITS = { topic: 300, audience: 60 };
-const EMPTY = { topic: "무엇을 가르칠지 적어 주세요.", audience: "누구에게 가르칠지 적어 주세요." };
+const EMPTY = { topic: "주제를 적으세요.", audience: "대상을 적으세요." };
 
 function setStatus(text, kind = "", actions = []) {
   statusLine.textContent = text;
@@ -53,7 +53,7 @@ function showFieldError(name, text) {
 
 function checkField(name, value) {
   const over = value.length - LIMITS[name];
-  const text = !value ? EMPTY[name] : over > 0 ? `${over}자를 줄여 주세요. ${LIMITS[name]}자까지 적을 수 있어요.` : "";
+  const text = !value ? EMPTY[name] : over > 0 ? `${over}자를 줄이세요. ${LIMITS[name]}자까지 적을 수 있습니다.` : "";
   showFieldError(name, text);
   return !text;
 }
@@ -73,7 +73,7 @@ async function requestLesson(req) {
   let stoppedBy = "";
   const stop = (who) => { stoppedBy = who; controller.abort(); };
   running = { cancel: () => stop("user") };
-  const slow = setTimeout(() => { statusLine.textContent = "평소보다 오래 걸리고 있어요. 조금만 더 기다려 주세요."; }, SLOW_MS);
+  const slow = setTimeout(() => { statusLine.textContent = "평소보다 오래 걸립니다."; }, SLOW_MS);
   const giveUp = setTimeout(() => stop("timeout"), GIVE_UP_MS);
   try {
     const response = await fetch("/api/lesson", {
@@ -88,13 +88,13 @@ async function requestLesson(req) {
       return null;
     });
     if (!response.ok || !body?.lesson) {
-      throw new Error(body?.error?.message || `서버에 문제가 생겼어요(${response.status}). 잠시 후 다시 시도해 주세요.`);
+      throw new Error(body?.error?.message || `서버 오류입니다(${response.status}). 잠시 후 다시 시도하세요.`);
     }
     return body.lesson;
   } catch (error) {
     if (stoppedBy === "user") return null;
-    if (stoppedBy === "timeout") throw new Error("45초 동안 응답이 없어 멈췄어요. 잠시 후 다시 시도해 주세요.");
-    if (error instanceof TypeError) throw new Error("서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.");
+    if (stoppedBy === "timeout") throw new Error("45초 동안 응답이 없어 멈췄습니다. 잠시 후 다시 시도하세요.");
+    if (error instanceof TypeError) throw new Error("서버에 연결하지 못했습니다. 인터넷 연결을 확인하세요.");
     throw error;
   } finally {
     clearTimeout(slow);
@@ -113,10 +113,10 @@ function fillWith(req, note) {
   memory.set("draft", readForm());
   formNote.replaceChildren(note);
   if (typed) {
-    formNote.append(" ", textButton("적던 내용으로 되돌리기", () => {
+    formNote.append(" ", textButton("되돌리기", () => {
       fillForm(before);
       memory.set("draft", readForm());
-      formNote.textContent = "적던 내용으로 되돌렸어요.";
+      formNote.textContent = "되돌렸습니다.";
       form.elements.topic.focus();
     }));
   }
@@ -146,12 +146,12 @@ function saveButton(item) {
   const save = textButton("보관함에 저장", () => {
     const id = `${Date.now()}`;
     if (!store.write([{ id, savedAt: new Date().toISOString(), lesson: item.lesson, req: item.req }, ...store.read()])) {
-      save.textContent = "저장하지 못했어요";
+      save.textContent = "저장하지 못했습니다";
       return;
     }
     item.id = id;
     remember();
-    const link = savedLink("저장했어요. 보관함 보기");
+    const link = savedLink("저장했습니다. 보관함 보기");
     save.replaceWith(link);
     link.focus();
   });
@@ -166,19 +166,19 @@ function showCurrent(text) {
   });
   view.classList.add("fresh");
   output.replaceChildren(view);
-  setStatus(text, "", other ? [textButton("바로 전 수업안 보기", () => {
+  setStatus(text, "", other ? [textButton("이전 수업안 보기", () => {
     [current, other] = [other, current];
     remember();
-    showCurrent("바로 전 수업안으로 바꿨어요. 한 번 더 누르면 돌아가요.");
+    showCurrent("이전 수업안입니다.");
     resultTitle.focus();
   })] : []);
 }
 
 function showSample() {
   output.replaceChildren(lessonView(structuredClone(SAMPLE), () => []));
-  const actions = [textButton("이 조건을 입력칸에 넣기", () => fillWith(SAMPLE.req, "예시 조건을 넣었어요. 내 수업에 맞게 고쳐 쓰세요."))];
-  if (current) actions.push(textButton("내 수업안 보기", () => { leaveHash(); showCurrent("마지막으로 만든 수업안이에요."); }));
-  setStatus("예시 결과예요. 막간수업이 실제로 만든 수업안을 저장해 둔 것이에요.", "", actions);
+  const actions = [textButton("이 조건 쓰기", () => fillWith(SAMPLE.req, "예시 조건을 넣었습니다."))];
+  if (current) actions.push(textButton("내 수업안 보기", () => { leaveHash(); showCurrent("마지막으로 만든 수업안입니다."); }));
+  setStatus("예시입니다. 막간수업이 만든 수업안입니다.", "", actions);
 }
 
 // 주소에 #sample이 남아 있으면 새로고침할 때 내 결과 대신 예시가 나온다.
@@ -200,7 +200,7 @@ form.addEventListener("submit", async (event) => {
   submit.textContent = "만드는 중";
   // 새 결과가 나올 때까지 이전 결과는 흐리게 남겨 둔다. 실패해도 잃지 않는다.
   output.classList.add("old");
-  setStatus("AI가 수업안을 쓰고 있어요. 보통 10초 남짓 걸려요.", "busy", [textButton("그만두기", () => running?.cancel())]);
+  setStatus("AI가 수업안을 쓰고 있습니다. 10초쯤 걸립니다.", "busy", [textButton("그만두기", () => running?.cancel())]);
   resultTitle.focus(); // 모바일에서는 진행 상황이 입력칸 아래에 있어 화면 밖이다.
 
   try {
@@ -209,9 +209,9 @@ form.addEventListener("submit", async (event) => {
       other = current;
       current = { lesson, req };
       remember();
-      showCurrent("수업안을 만들었어요. 틀린 내용이 없는지 읽어 보고, 고치기를 눌러 내 수업에 맞게 바꾸세요.");
+      showCurrent("수업안을 만들었습니다. 틀린 내용은 ‘고치기’로 바꾸세요.");
     } else {
-      setStatus("만들기를 멈췄어요. 적은 내용은 그대로 있어요.");
+      setStatus("멈췄습니다. 적은 내용은 남아 있습니다.");
     }
   } catch (error) {
     setStatus(error.message, "bad", [textButton("다시 시도", () => form.requestSubmit())]);
@@ -229,15 +229,15 @@ if (draft) fillForm(draft);
 showCount();
 
 const start = STARTS[location.hash.slice(1)];
-const fill = start ? { req: start, note: "예시 조건을 넣었어요. 내 수업에 맞게 고쳐 쓰세요." } : memory.get("fill");
+const fill = start ? { req: start, note: "예시 조건을 넣었습니다." } : memory.get("fill");
 memory.set("fill", null);
 
 if (location.hash === "#sample") {
   showSample();
   resultTitle.focus();
 } else {
-  if (current) showCurrent("마지막으로 만든 수업안이에요. 오래 두려면 보관함에 저장해 주세요.");
-  else statusActions.replaceChildren(textButton("예시 결과 보기", () => { showSample(); resultTitle.focus(); }));
+  if (current) showCurrent("마지막으로 만든 수업안입니다. 탭을 닫으면 사라집니다.");
+  else statusActions.replaceChildren(textButton("예시 보기", () => { showSample(); resultTitle.focus(); }));
   if (fill) {
     leaveHash();
     fillWith(fill.req, fill.note);
