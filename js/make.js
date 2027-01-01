@@ -141,27 +141,42 @@ function savedLink(text) {
   return link;
 }
 
+// 이미 저장한 수업안이면 링크를, 아니면 저장 버튼을 보여 준다. 보관함을 다 읽은 뒤에 한 번 더 맞춘다.
 function saveButton(item) {
-  if (item.id && store.read().some((saved) => saved.id === item.id)) return savedLink("보관함 보기");
-  const save = textButton("보관함에 저장", () => {
-    const id = `${Date.now()}`;
-    if (!store.write([{ id, savedAt: new Date().toISOString(), lesson: item.lesson, req: item.req }, ...store.read()])) {
-      save.textContent = "저장하지 못했습니다";
-      return;
+  const box = el("span", "", "save");
+  const draw = () => box.replaceChildren(item.id && store.has(item.id) ? savedLink("보관함 보기") : save);
+  const save = textButton("보관함에 저장", async () => {
+    save.disabled = true;
+    try {
+      await store.load();
+      const id = item.id ?? `${Date.now()}`;
+      await store.put({ id, savedAt: new Date().toISOString(), lesson: item.lesson, req: item.req });
+      item.id = id;
+      remember();
+      const link = savedLink("저장했습니다. 보관함 보기");
+      box.replaceChildren(link);
+      link.focus();
+    } catch (error) {
+      save.disabled = false;
+      saveError.replaceChildren(...sentences(`저장하지 못했습니다. ${error.message}`));
+      box.append(saveError);
     }
-    item.id = id;
-    remember();
-    const link = savedLink("저장했습니다. 보관함 보기");
-    save.replaceWith(link);
-    link.focus();
   });
-  return save;
+  const saveError = el("span", "", "error");
+  saveError.setAttribute("role", "alert");
+  draw();
+  store.load().then(draw, () => { /* 저장을 누를 때 다시 알린다 */ });
+  return box;
 }
 
 function showCurrent(text) {
   const item = current;
   const view = lessonView(item, () => [saveButton(item)], () => {
-    if (item.id) store.update(item); // 보관함에 저장한 것도 함께 고친다.
+    // 보관함에 저장한 것도 함께 고친다.
+    const saved = store.items.find(({ id }) => id === item.id);
+    if (saved) store.putSoon({ ...saved, lesson: item.lesson, req: item.req }, (error) => {
+      if (error) setStatus(`보관함의 수업안은 고치지 못했습니다. ${error}`, "bad");
+    });
     remember();
   });
   view.classList.add("fresh");

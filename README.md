@@ -17,6 +17,7 @@
 | 화면 | HTML, CSS, JavaScript (프레임워크 없음) |
 | 서버 | Vercel Serverless Functions, Python 3.13 |
 | AI | Claude (`anthropic` 라이브러리, Codyssey가 제공하는 API 주소) |
+| 로그인과 저장 | Google 로그인, Cloudflare Workers(Python)와 D1 |
 | 배포 | GitHub와 연동한 Vercel (추가로 Cloudflare Workers) |
 
 ## 폴더 구조
@@ -28,6 +29,8 @@ api/lesson.py                                   서버 코드 (POST /api/lesson)
 requirements.txt                                서버에 필요한 패키지
 vercel.json                                     Vercel 함수 실행 시간 설정
 cloudflare/                                     Cloudflare 배포 설정과 입구
+cloudflare/src/account.py                       로그인과 보관함 서버 코드 (/api/account/...)
+cloudflare/schema.sql                           로그인 정보와 수업안을 두는 표
 scripts/dev_server.py                           내 컴퓨터에서 실행할 때만 사용
 tests/                                          서버 테스트
 ```
@@ -61,7 +64,7 @@ python scripts/dev_server.py  # http://localhost:8000
 테스트:
 
 ```bash
-pip install pytest
+pip install pytest cryptography
 python -m pytest -q
 ```
 
@@ -79,6 +82,15 @@ python -m pytest -q
 ### Cloudflare (추가 배포)
 
 같은 코드를 Cloudflare Workers에도 배포했습니다. 설정은 `cloudflare/` 에 있습니다. Worker의 Variables and Secrets에 `ANTHROPIC_API_KEY` 를 Secret으로 넣습니다.
+
+## 로그인과 보관함
+
+로그인하지 않으면 수업안은 브라우저(localStorage)에 저장됩니다. 구글로 로그인하면 계정에 저장되어 다른 기기에서도 보고, 고치고, 지울 수 있습니다.
+
+- 두 주소의 로그인과 보관함은 Cloudflare Worker 한 곳에서 처리합니다. Vercel은 `/api/account/` 요청을 그쪽으로 넘깁니다(`vercel.json` 의 `rewrites`).
+- 구글 클라이언트 ID는 비밀 값이 아니어서 `cloudflare/wrangler.jsonc` 의 `GOOGLE_CLIENT_ID` 에 적습니다. 비어 있으면 로그인 버튼이 나오지 않습니다. 클라이언트 보안 비밀번호는 쓰지 않습니다.
+- 구글이 준 토큰은 서버에서 서명, 발급 대상, 만료를 확인합니다. 로그인 상태는 자바스크립트로 읽을 수 없는 쿠키(HttpOnly)에 30일 동안 둡니다.
+- 서버에는 수업안, 이름, 구글 사용자 번호만 저장합니다. 이메일은 저장하지 않습니다.
 
 ## 호출 비용을 줄이는 장치
 

@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "functions": { "api/lesson.py": { "maxDuration": 60 } }
+  "functions": { "api/lesson.py": { "maxDuration": 60 } },
+  "rewrites": [{ "source": "/api/account/:path*", "destination": "https://2nd2-3.uxdbea.com/api/account/:path*" }]
 }

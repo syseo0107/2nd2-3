@@ -37,24 +37,6 @@ function sentences(text) {
   });
 }
 
-const store = {
-  key: "lessons",
-  read() {
-    try {
-      const list = JSON.parse(localStorage.getItem(this.key));
-      return Array.isArray(list) ? list : [];
-    } catch { return []; }
-  },
-  // 저장에 성공하면 true. 저장 공간이 꽉 찼거나 막혀 있으면 false.
-  write(list) {
-    try { localStorage.setItem(this.key, JSON.stringify(list)); return true; } catch { return false; }
-  },
-  // 저장해 둔 수업안을 고친 내용으로 바꾼다.
-  update(item) {
-    return this.write(this.read().map((other) => (other.id === item.id ? { ...other, lesson: item.lesson, req: item.req } : other)));
-  },
-};
-
 // 탭을 닫을 때까지만 남는 저장소. 저장하지 못해도 쓰는 데는 문제없다.
 const memory = {
   get(key) { try { return JSON.parse(sessionStorage.getItem(key)); } catch { return null; } },

@@ -11,7 +11,11 @@
   "routes": [{ "pattern": "2nd2-3.uxdbea.com", "custom_domain": true }],
   "workers_dev": false,
   "preview_urls": false,
+  // 로그인 정보와 저장한 수업안을 두는 곳. 표는 schema.sql 로 만들었다.
+  "d1_databases": [{ "binding": "DB", "database_name": "2nd2-3", "database_id": "09b7cdef-9632-424f-8957-f6304c6dc77c" }],
   // API 키는 여기에 적지 않는다. 대시보드의 Variables and Secrets 에 Secret 으로 등록한다.
   "keep_vars": true,
+  // 구글 로그인용 클라이언트 ID. 화면에도 나가는 값이라 비밀이 아니다. 비어 있으면 로그인 버튼이 나오지 않는다.
+  "vars": { "GOOGLE_CLIENT_ID": "" },
   "observability": { "enabled": true }
 }

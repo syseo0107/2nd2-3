@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/style.css">
   <script src="js/theme.js"></script>
   <script src="js/common.js" defer></script>
+  <script src="js/account.js" defer></script>
   <script src="js/pdf.js" defer></script>
   <script src="js/lesson-view.js" defer></script>
   <script src="js/saved.js" defer></script>
@@ -27,12 +28,13 @@
         <a href="saved.html" aria-current="page">보관함</a>
         <a href="guide.html">이용 안내</a>
       </nav>
-      <button class="theme" id="theme" type="button">어둡게</button>
+      <div class="tools"><a class="plain" id="account" href="saved.html" hidden>로그인</a><button class="theme" id="theme" type="button">어둡게</button></div>
     </div>
   </header>
   <main id="main" class="wrap">
     <h1>보관함</h1>
-    <p class="note"><span class="s">이&nbsp;브라우저에만 저장됩니다.</span> <span class="s">방문 기록을 지우면 사라질&nbsp;수&nbsp;있습니다.</span></p>
+    <p class="note" id="where"></p>
+    <div id="login" hidden></div>
     <p id="status" role="status"></p>
     <div id="list"></div>
   </main>
